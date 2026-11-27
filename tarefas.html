@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Tarefas — ObraPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Tarefas</h1>
+          <p class="mt-1 text-sm text-muted">Acompanhe e atribua tarefas por projeto e responsável.</p>
+        </div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
+          <span id="ic-plus"></span> Nova tarefa
+        </button>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex flex-col gap-3 border-b border-themed px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Lista de tarefas</h3>
+            <p class="mt-0.5 text-xs text-muted">Filtre por status ou prioridade</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar tarefa..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="status-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos</option>
+              <option>A Fazer</option>
+              <option>Em Andamento</option>
+              <option>Concluída</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Tarefa</th>
+                <th class="py-3 pr-4 font-medium">Projeto</th>
+                <th class="py-3 pr-4 font-medium">Responsável</th>
+                <th class="py-3 pr-4 font-medium">Prioridade</th>
+                <th class="py-3 pr-4 font-medium">Status</th>
+                <th class="py-3 pr-4 font-medium">Prazo</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> tarefas
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.getElementById('ic-plus').innerHTML = icon('plus', { size: 16 });
+
+    const ROWS = [
+      { id: '1', task: 'Concretagem da laje - 3º andar', project: 'Edifício Horizonte', owner: 'Carlos Menezes', priority: 'Alta', status: 'Em Andamento', due: '30/06/2026' },
+      { id: '2', task: 'Instalação elétrica - galpão A', project: 'Galpão Industrial MF', owner: 'Fernanda Luz', priority: 'Alta', status: 'A Fazer', due: '05/07/2026' },
+      { id: '3', task: 'Levantamento topográfico', project: 'Residencial Solar', owner: 'Rodrigo Bastos', priority: 'Média', status: 'Concluída', due: '20/06/2026' },
+      { id: '4', task: 'Pintura externa - fachada', project: 'Reforma Centro Cívico', owner: 'Ana Paula', priority: 'Baixa', status: 'Concluída', due: '15/06/2026' },
+      { id: '5', task: 'Fundação - blocos B e C', project: 'Condomínio Vista Verde', owner: 'Paulo Siqueira', priority: 'Alta', status: 'Em Andamento', due: '10/07/2026' },
+      { id: '6', task: 'Aprovação projeto arquitetônico', project: 'Escola Estadual Boa Vista', owner: 'Juliana Artes', priority: 'Média', status: 'A Fazer', due: '25/07/2026' },
+      { id: '7', task: 'Ensaio de resistência concreto', project: 'Torre Comercial Paulista', owner: 'Marcos Vilela', priority: 'Alta', status: 'Concluída', due: '22/06/2026' },
+      { id: '8', task: 'Instalação hidráulica - piso 1', project: 'Edifício Horizonte', owner: 'Tiago Ramos', priority: 'Média', status: 'A Fazer', due: '15/07/2026' },
+    ];
+
+    function statusClass(s) {
+      if (s === 'Concluída') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (s === 'Em Andamento') return 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400';
+      return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+    }
+
+    function priorityClass(p) {
+      if (p === 'Alta') return 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500';
+      if (p === 'Média') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const filtered = ROWS.filter((r) => (!q || r.task.toLowerCase().includes(q) || r.project.toLowerCase().includes(q)) && (!sf || r.status === sf));
+      document.getElementById('rows').innerHTML = filtered.length ? filtered.map((r) => `
+        <tr class="text-body">
+          <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+          <td class="py-3 pr-4 font-medium text-heading">${r.task}</td>
+          <td class="py-3 pr-4 text-muted">${r.project}</td>
+          <td class="py-3 pr-4">${r.owner}</td>
+          <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${priorityClass(r.priority)}">${r.priority}</span></td>
+          <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(r.status)}">${r.status}</span></td>
+          <td class="py-3 pr-4 text-muted">${r.due}</td>
+          <td class="py-3 pr-4">
+            <div class="flex items-center justify-end gap-1">
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('edit', { size: 16 })}</button>
+              <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+            </div>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="8" class="py-8 text-center text-sm text-muted">Nenhuma tarefa encontrada.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('status-filter').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
